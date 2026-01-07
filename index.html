@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>自媒体平台适配测试</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 24px;
+        }
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #eee;
+            border-radius: 4px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+        .progress {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+        .question {
+            display: none;
+        }
+        .question.active {
+            display: block;
+        }
+        .question-title {
+            font-size: 18px;
+            color: #333;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+        .question-num {
+            color: #764ba2;
+            font-weight: bold;
+        }
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .option {
+            padding: 15px 20px;
+            border: 2px solid #eee;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 15px;
+            line-height: 1.5;
+        }
+        .option:hover {
+            border-color: #764ba2;
+            background: #f8f5ff;
+        }
+        .option.selected {
+            border-color: #764ba2;
+            background: #764ba2;
+            color: white;
+        }
+        .result {
+            display: none;
+            text-align: center;
+        }
+        .result.active {
+            display: block;
+        }
+        .result-title {
+            font-size: 22px;
+            color: #333;
+            margin-bottom: 20px;
+        }
+        .result-platform {
+            font-size: 36px;
+            font-weight: bold;
+            color: #764ba2;
+            margin-bottom: 10px;
+        }
+        .result-desc {
+            color: #666;
+            line-height: 1.8;
+            margin-bottom: 30px;
+            font-size: 15px;
+        }
+        .result-secondary {
+            background: #f8f5ff;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+        }
+        .result-secondary-title {
+            font-size: 14px;
+            color: #999;
+            margin-bottom: 8px;
+        }
+        .result-secondary-platform {
+            font-size: 20px;
+            color: #667eea;
+            font-weight: bold;
+        }
+        .cta-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 25px;
+            border-radius: 12px;
+            color: white;
+        }
+        .cta-title {
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+        .cta-desc {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        .start-btn {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 18px;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+        .intro {
+            text-align: center;
+            padding: 20px 0;
+        }
+        .intro-text {
+            color: #666;
+            line-height: 1.8;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 开始页面 -->
+        <div id="intro" class="intro">
+            <h1>🎯 自媒体平台适配测试</h1>
+            <p class="subtitle">找到最适合你的内容平台</p>
+            <p class="intro-text">
+                都说现在要做自媒体，但你真的知道自己适合哪个平台吗？<br><br>
+                抖音、小红书、公众号、快手...<br>
+                每个平台调性不同，选错了事倍功半。<br><br>
+                15道题，3分钟，测出你的自媒体天赋在哪里。
+            </p>
+            <button class="start-btn" onclick="startTest()">开始测试</button>
+        </div>
+
+        <!-- 测试页面 -->
+        <div id="test" style="display:none;">
+            <div class="progress-bar">
+                <div class="progress" id="progress" style="width: 0%"></div>
+            </div>
+            <div id="questions"></div>
+        </div>
+
+        <!-- 结果页面 -->
+        <div id="result" class="result">
+            <h2 class="result-title">🎉 测试完成！</h2>
+            <p style="color:#999;margin-bottom:20px;">你最适合的自媒体平台是</p>
+            <div class="result-platform" id="mainPlatform"></div>
+            <p class="result-desc" id="mainDesc"></p>
+            <div class="result-secondary">
+                <p class="result-secondary-title">第二适合的平台</p>
+                <div class="result-secondary-platform" id="secondPlatform"></div>
+            </div>
+            <div class="cta-box">
+                <p class="cta-title">🎁 领取专属资料包</p>
+                <p class="cta-desc">添加微信 [你的微信号]，发送测试结果截图，领取对应平台的运营工具包</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                title: "当你突然有了一个好想法时，你最自然的反应是：",
+                options: [
+                    { text: "立刻写下完整的思考逻辑和论述", scores: {gzh: 4, dy: 0, xhs: 0, ks: 0} },
+                    { text: "马上拍个视频说出来，边说边补充", scores: {gzh: 0, dy: 4, xhs: 0, ks: 1} },
+                    { text: "拍几张照片配上精炼的文字", scores: {gzh: 0, dy: 0, xhs: 4, ks: 0} },
+                    { text: "用最接地气的方式录下来，像聊天一样", scores: {gzh: 0, dy: 1, xhs: 0, ks: 4} }
+                ]
+            },
+            {
+                title: "如果给你一个选题，你觉得多长时间能让观众获得爽感？",
+                options: [
+                    { text: "不着急，我要花5-10分钟把事情讲透彻", scores: {gzh: 4, dy: 0, xhs: 0, ks: 0} },
+                    { text: "15秒抓住眼球，1分钟说清核心", scores: {gzh: 0, dy: 4, xhs: 0, ks: 0} },
+                    { text: "3分钟左右，有美感也有信息量", scores: {gzh: 0, dy: 0, xhs: 4, ks: 0} },
+                    { text: "时间不重要，真实接地气更重要", scores: {gzh: 0, dy: 0, xhs: 0, ks: 4} }
+                ]
+            },
+            {
+                title: "参加一个100人的聚会后，你的状态是：",
+                options: [
+                    { text: "需要独处几天，整理思绪后输出深度内容", scores: {gzh: 4, dy: 0, xhs: 0, ks: 0} },
+                    { text: "精力充沛，恨不得马上分享今天的见闻", scores: {gzh: 0, dy: 4, xhs: 0, ks: 2} },
+                    { text: "会选几个精彩瞬间记录下来慢慢品味", scores: {gzh: 0, dy: 0, xhs: 4, ks: 0} },
+                    { text: "想找个安静的方式表达，但不需要太多互动", scores: {gzh: 1, dy: 0, xhs: 0, ks: 4} }
+                ]
+            },
+            {
+                title: "你做好一个内容后，通常会：",
+                options: [
+                    { text: "反复打磨细节，改到自己满意才发布", scores: {gzh: 4, dy: 0, xhs: 2, ks: 0} },
+                    { text: "趁热度发布，后续根据反馈快速迭代", scores: {gzh: 0, dy: 4, xhs: 0, ks: 0} },
+                    { text: "确保视觉和文字都精致，但不会过度纠结", scores: {gzh: 0, dy: 0, xhs: 4, ks: 0} },
+                    { text: "真实最重要，不修饰反而更有人情味", scores: {gzh: 0, dy: 0, xhs: 0, ks: 4} }
+                ]
+            },
+            {
+                title: "让你在镜头前说话和写一篇文章，你会：",
+                options: [
+                    { text: "更愿意写文章，文字让我思考更清晰", scores: {gzh: 4, dy: 0, xhs: 0, ks: 0} },
+                    { text: "更喜欢对着镜头说，表情和语气是我的优势", scores: {gzh: 0, dy: 4, xhs: 0, ks: 3} },
+                    { text: "两者结合最好，图文并茂才有感觉", scores: {gzh: 0, dy: 0, xhs: 4, ks: 0} },
+                    { text: "用字幕或画外音更自在", scores: {gzh: 2, dy: 0, xhs: 2, ks: 0} }
+                ]
+            },
+            {
+                title: "你认为好内容的标准是：",
+                options: [
+                    { text: "能解决问题，提供深度见解和方法论", scores: {gzh: 4, dy: 0, xhs: 0, ks: 0} },
+                    { text: "能快速抓住注意力，让人看完想点赞转发", scores: {gzh: 0, dy: 4, xhs: 0, ks: 0} },
+                    { text: "既实用又有美感，让人想收藏慢慢看", scores: {gzh: 0, dy: 0, xhs: 4, ks: 0} },
+                    { text: "真诚接地气，让普通人产生共鸣", scores: {gzh: 0, dy: 0, xhs: 0, ks: 4} }
+                ]
+            },
+            {
+                title: "你理想的内容更新频率是：",
+                options: [
+                    { text: "每周1-2次精品，质量大于数量", scores: {gzh: 4, dy: 0, xhs: 0, ks: 0} },
+                    { text: "每天至少1条，保持热度和算法推荐", scores: {gzh: 0, dy: 4, xhs: 0, ks: 0} },
+                    { text: "每周3-5次，保持精致感和新鲜度", scores: {gzh: 0, dy: 0, xhs: 4, ks: 0} },
+                    { text: "随性而发，有感而发最重要", scores: {gzh: 0, dy: 0, xhs: 0, ks: 4} }
+                ]
+            },
+            {
+                title: "你希望你的粉丝是什么样的人？",
+                options: [
+                    { text: "有一定知识储备，愿意深度思考的人", scores: {gzh: 4, dy: 0, xhs: 0, ks: 0} },
+                    { text: "年轻人为主，追求新鲜有趣的内容", scores: {gzh: 0, dy: 4, xhs: 0, ks: 0} },
+                    { text: "注重生活品质，有审美追求的人", scores: {gzh: 0, dy: 0, xhs: 4, ks: 0} },
+                    { text: "普通老百姓，看重真实和情感连接", scores: {gzh: 0, dy: 0, xhs: 0, ks: 4} }
+                ]
+            },
+            {
+                title: "你能接受的单条内容制作时间是：",
+                options: [
+                    { text: "5-10小时，包括调研、写作、排版", scores: {gzh: 4, dy: 0, xhs: 0, ks: 0} },
+                    { text: "1-2小时，快速拍摄剪辑搞定", scores: {gzh: 0, dy: 4, xhs: 0, ks: 0} },
+                    { text: "3-5小时，拍摄、修图、文案都要精致", scores: {gzh: 0, dy: 0, xhs: 4, ks: 0} },
+                    { text: "半小时到2小时，真实记录不需要太多后期", scores: {gzh: 0, dy: 0, xhs: 0, ks: 4} }
+                ]
+            },
+            {
+                title: "你期望多久能开始有收入？",
+                options: [
+                    { text: "1-2年慢慢积累，接受长期主义", scores: {gzh: 4, dy: 0, xhs: 0, ks: 0} },
+                    { text: "3-6个月看到变现可能，需要快速反馈", scores: {gzh: 0, dy: 4, xhs: 0, ks: 0} },
+                    { text: "半年到1年，在保持品质的前提下变现", scores: {gzh: 0, dy: 0, xhs: 4, ks: 0} },
+                    { text: "不着急，先积累真实的粉丝基础", scores: {gzh: 0, dy: 0, xhs: 0, ks: 4} }
+                ]
+            },
+            {
+                title: "看到一个社会热点事件，你的反应是：",
+                options: [
+                    { text: "想深度分析背后的逻辑和本质", scores: {gzh: 4, dy: 0, xhs: 0, ks: 0} },
+                    { text: "立刻想到能做什么角度快速蹭热度", scores: {gzh: 0, dy: 4, xhs: 0, ks: 0} },
+                    { text: "思考如何从生活化角度切入，有共鸣又有美感", scores: {gzh: 0, dy: 0, xhs: 4, ks: 0} },
+                    { text: "用最朴实的视角说出普通人的感受", scores: {gzh: 0, dy: 0, xhs: 0, ks: 4} }
+                ]
+            },
+            {
+                title: "你对内容的视觉呈现要求是：",
+                options: [
+                    { text: "排版清晰易读就好，内容才是核心", scores: {gzh: 4, dy: 0, xhs: 0, ks: 0} },
+                    { text: "前3秒画面要抓眼球，节奏要快", scores: {gzh: 0, dy: 4, xhs: 0, ks: 0} },
+                    { text: "整体调性统一，每一帧都要美", scores: {gzh: 0, dy: 0, xhs: 4, ks: 0} },
+                    { text: "真实自然就行，不需要过度修饰", scores: {gzh: 0, dy: 0, xhs: 0, ks: 4} }
+                ]
+            },
+            {
+                title: "你更喜欢和粉丝怎样互动？",
+                options: [
+                    { text: "精选留言深度回复，重质不重量", scores: {gzh: 4, dy: 0, xhs: 0, ks: 0} },
+                    { text: "高频互动，评论区活跃氛围", scores: {gzh: 0, dy: 4, xhs: 0, ks: 2} },
+                    { text: "精致回复，保持社区美好氛围", scores: {gzh: 0, dy: 0, xhs: 4, ks: 0} },
+                    { text: "像朋友聊天一样，真诚随性", scores: {gzh: 0, dy: 0, xhs: 0, ks: 4} }
+                ]
+            },
+            {
+                title: "你希望自己的内容给人什么感觉？",
+                options: [
+                    { text: "专业、深度、有启发", scores: {gzh: 4, dy: 0, xhs: 0, ks: 0} },
+                    { text: "有趣、新潮、有传播力", scores: {gzh: 0, dy: 4, xhs: 0, ks: 0} },
+                    { text: "精致、美好、有品位", scores: {gzh: 0, dy: 0, xhs: 4, ks: 0} },
+                    { text: "真实、接地气、有温度", scores: {gzh: 0, dy: 0, xhs: 0, ks: 4} }
+                ]
+            }
+        ];
+
+        const platformInfo = {
+            gzh: {
+                name: "公众号",
+                desc: "你适合深度思考和长文写作，喜欢把事情讲透彻。公众号的图文形式能让你充分发挥文字功底，沉淀高质量内容，吸引愿意深度阅读的粉丝。"
+            },
+            dy: {
+                name: "抖音",
+                desc: "你反应快、表达欲强，擅长抓住注意力。抖音的短视频形式能让你快速输出、快速获得反馈，适合你追求效率和传播力的风格。"
+            },
+            xhs: {
+                name: "小红书",
+                desc: "你注重美感和品质，擅长图文结合的表达方式。小红书的社区氛围和用户群体与你的调性很匹配，适合打造有品位的个人IP。"
+            },
+            ks: {
+                name: "快手",
+                desc: "你真实、接地气，不喜欢过度包装。快手的老铁文化和真实氛围很适合你，能让你用最自然的方式与粉丝建立深度连接。"
+            }
+        };
+
+        let currentQuestion = 0;
+        let scores = {gzh: 0, dy: 0, xhs: 0, ks: 0};
+
+        function startTest() {
+            document.getElementById('intro').style.display = 'none';
+            document.getElementById('test').style.display = 'block';
+            renderQuestions();
+            showQuestion(0);
+        }
+
+        function renderQuestions() {
+            const container = document.getElementById('questions');
+            questions.forEach((q, qIndex) => {
+                const div = document.createElement('div');
+                div.className = 'question';
+                div.id = `q${qIndex}`;
+                div.innerHTML = `
+                    <p class="question-title"><span class="question-num">${qIndex + 1}/${questions.length}</span> ${q.title}</p>
+                    <div class="options">
+                        ${q.options.map((opt, oIndex) => `
+                            <div class="option" onclick="selectOption(${qIndex}, ${oIndex})">${opt.text}</div>
+                        `).join('')}
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function showQuestion(index) {
+            document.querySelectorAll('.question').forEach(q => q.classList.remove('active'));
+            document.getElementById(`q${index}`).classList.add('active');
+            document.getElementById('progress').style.width = `${(index / questions.length) * 100}%`;
+        }
+
+        function selectOption(qIndex, oIndex) {
+            const options = document.querySelectorAll(`#q${qIndex} .option`);
+            options.forEach(o => o.classList.remove('selected'));
+            options[oIndex].classList.add('selected');
+
+            const selectedScores = questions[qIndex].options[oIndex].scores;
+            for (let key in selectedScores) {
+                scores[key] += selectedScores[key];
+            }
+
+            setTimeout(() => {
+                if (qIndex < questions.length - 1) {
+                    currentQuestion++;
+                    showQuestion(currentQuestion);
+                } else {
+                    showResult();
+                }
+            }, 300);
+        }
+
+        function showResult() {
+            document.getElementById('test').style.display = 'none';
+            document.getElementById('result').classList.add('active');
+
+            const sorted = Object.entries(scores).sort((a, b) => b[1] - a[1]);
+            const main = sorted[0][0];
+            const second = sorted[1][0];
+
+            document.getElementById('mainPlatform').textContent = platformInfo[main].name;
+            document.getElementById('mainDesc').textContent = platformInfo[main].desc;
+            document.getElementById('secondPlatform').textContent = platformInfo[second].name;
+        }
+    </script>
+</body>
+</html>
